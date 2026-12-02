@@ -32,10 +32,24 @@ jobs:
             echo "== EntityType fields"; javap -cp /tmp/mc net.minecraft.world.entity.EntityType | grep -i -E 'WIND|PEARL|MINECART|ARROW|TNT'
             echo "== CommandSourceStack permission"; javap -cp /tmp/mc net.minecraft.commands.CommandSourceStack | grep -i -E 'permission'
             echo "== permissions pkg"; (cd /tmp/mc && find net/minecraft/server/permissions -name '*.class'); } >> api.txt 2>&1
+      - name: Inspect Minecraft API names 2
+        if: always()
+        continue-on-error: true
+        run: |
+          J=$(find ~/.gradle .gradle -name 'minecraft*.jar' -size +10M 2>/dev/null | grep -v -i source | head -1)
+          rm -rf /tmp/mc2 && mkdir -p /tmp/mc2 && cd /tmp/mc2 && unzip -qo "$J" 'net/minecraft/*' 2>/dev/null
+          cd - >/dev/null
+          { echo "== classes named EntityType*"; (cd /tmp/mc2 && find . -name 'EntityType*.class' | head)
+            echo "== files mentioning WIND_CHARGE field"; (cd /tmp/mc2 && grep -rl 'wind_charge' --include=*.class net/minecraft/world/entity | head -5)
+            echo "== EntityType static fields"; javap -cp /tmp/mc2 -constants net.minecraft.world.entity.EntityType | grep -E 'static final' | head -12
+            echo "== CSS permission-ish"; javap -cp /tmp/mc2 net.minecraft.commands.CommandSourceStack | grep -i -E 'perm|admin|owner|level' | head
+            echo "== permission classes"; (cd /tmp/mc2 && find net/minecraft -iname '*Permission*.class' | head -12)
+            echo "== PermissionCheck / Permissions members"; javap -cp /tmp/mc2 net.minecraft.server.permissions.Permissions 2>&1 | head -12; } > api2.txt 2>&1
+          cp api2.txt /tmp/api2.txt
       - name: Publish build log to branch buildlog
         if: always()
         run: |
-          mkdir /tmp/bl && cp build-log.txt /tmp/bl/build-log.txt && cp api.txt /tmp/bl/api.txt
+          mkdir /tmp/bl && cp build-log.txt /tmp/bl/build-log.txt && cp api.txt /tmp/bl/api.txt; cp /tmp/api2.txt /tmp/bl/api2.txt 2>/dev/null || true
           cd /tmp/bl && git init -q && git checkout -q -b buildlog
           git add . && git -c user.name=ci -c user.email=ci@example.com commit -qm "build log"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" buildlog
