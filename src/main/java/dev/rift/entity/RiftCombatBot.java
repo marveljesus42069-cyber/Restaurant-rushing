@@ -1087,7 +1087,7 @@ public final class RiftCombatBot extends PathfinderMob {
                 supplies.has(dev.rift.ai.RiftSupplies.Item.WIND_CHARGE), sinceCancelThrow, enemy.getMainHandItem().is(Items.MACE),
                 enemy.getX(), enemy.getY(), enemy.getZ(), ev.x, ev.y, ev.z, getX(), getY(), getZ()));
         if (!d.throwNow()) return;
-        var charge = net.minecraft.world.entity.EntityType.WIND_CHARGE.create(level(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        var charge = net.minecraft.world.entity.EntityTypes.WIND_CHARGE.create(level(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (charge == null) return;
         Vec3 dir = new Vec3(d.ax() - getX(), d.ay() - getEyeY(), d.az() - getZ());
         if (dir.lengthSqr() < 0.01) return;
@@ -1139,7 +1139,7 @@ public final class RiftCombatBot extends PathfinderMob {
     /** Real Wind Charge entity at RIFT's own feet; the vanilla burst supplies the launch. */
     private boolean throwWindChargeAtFeet() {
         if (!supplies.has(dev.rift.ai.RiftSupplies.Item.WIND_CHARGE)) return false;
-        var charge = net.minecraft.world.entity.EntityType.WIND_CHARGE.create(level(),
+        var charge = net.minecraft.world.entity.EntityTypes.WIND_CHARGE.create(level(),
                 net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (charge == null) return false;
         charge.setOwner(this);
@@ -1630,7 +1630,7 @@ public final class RiftCombatBot extends PathfinderMob {
                 || !level().getBlockState(railPos.below()).isSolid()) return false;
         if (!level().setBlockAndUpdate(railPos,
                 net.minecraft.world.level.block.Blocks.RAIL.defaultBlockState())) return false;
-        var cart = net.minecraft.world.entity.EntityType.TNT_MINECART.create(level(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        var cart = net.minecraft.world.entity.EntityTypes.TNT_MINECART.create(level(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (cart == null) {
             level().removeBlock(railPos, false);
             return false;
@@ -1947,7 +1947,7 @@ public final class RiftCombatBot extends PathfinderMob {
         for (double[] pt : RiftAerial.Pearl.trajectory(eye.x, eye.y, eye.z, th.yaw(), th.pitch(), th.ticks())) {
             if (solidAt(pt[0], pt[1], pt[2])) { pearlCooldown = 40; return; }   // a wall is in the way
         }
-        var pearl = net.minecraft.world.entity.EntityType.ENDER_PEARL.create(level(),
+        var pearl = net.minecraft.world.entity.EntityTypes.ENDER_PEARL.create(level(),
                 net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (pearl == null) return;
         double yr = Math.toRadians(th.yaw()), pr = Math.toRadians(th.pitch());

@@ -34,7 +34,7 @@ public final class LegionCommand {
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                dispatcher.register(Commands.literal("legion").requires(s -> s.hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                dispatcher.register(Commands.literal("legion").requires(s -> s.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                         .then(Commands.literal("challenge")
                                 .executes(c -> challenge(c, Roster.DEFAULT))
                                 .then(Commands.argument("size", IntegerArgumentType.integer(Roster.MIN, Roster.MAX))

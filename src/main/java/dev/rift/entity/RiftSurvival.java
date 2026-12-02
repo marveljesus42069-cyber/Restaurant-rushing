@@ -12,7 +12,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -151,7 +151,7 @@ public final class RiftSurvival {
             Vec3 p = c.position(); double d = p.distanceTo(bot.position());
             ledger.put(RiftThreatLedger.explosion("c" + c.getId(), RiftThreatLedger.Kind.CRYSTAL, RiftCombatMath.CRYSTAL_POWER, d, bot.survivalExposure(p), now + 2, m, visible(c)));
         }
-        for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, bot.getBoundingBox().inflate(12.0), x -> x.isAlive() && x.getType() == EntityType.TNT_MINECART && !bot.survivalIsOwnCart(x))) {
+        for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, bot.getBoundingBox().inflate(12.0), x -> x.isAlive() && x.getType() == net.minecraft.world.entity.EntityTypes.TNT_MINECART && !bot.survivalIsOwnCart(x))) {
             Vec3 p = e.position();
             ledger.put(RiftThreatLedger.explosion("t" + e.getId(), RiftThreatLedger.Kind.TNT_CART, 4.0, p.distanceTo(bot.position()), bot.survivalExposure(p), now + 2, m, visible(e)));
         }
