@@ -64,3 +64,9 @@ jobs:
             !build/libs/*-sources.jar
           retention-days: 14
           if-no-files-found: error
+      - name: Publish jar as a GitHub Release
+        if: steps.build.outcome == 'success'
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -1)
+          gh release create "build-${{ github.run_number }}" "$JAR" --title "RIFT + Legion build ${{ github.run_number }}" --notes "Built from ${{ github.sha }}" --latest
