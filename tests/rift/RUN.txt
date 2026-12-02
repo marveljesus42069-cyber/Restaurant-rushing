@@ -1,0 +1,6 @@
+Pure-Java tests (no Minecraft needed), from the zip root:
+  mkdir out
+  P="dev/rift/ai/RiftWeaponAuthority.java dev/rift/ai/RiftAerial.java dev/rift/ai/RiftTournament.java dev/rift/ai/RiftOpponentProfile.java dev/rift/ai/RiftCombatMath.java dev/rift/ai/RiftTactics.java dev/rift/ai/RiftLatency.java dev/rift/ai/RiftSubTickEngine.java dev/rift/ai/RiftTotemController.java dev/rift/ai/RiftQuadAnchor.java dev/rift/ai/RiftFairness.java dev/rift/ai/RiftCrit.java dev/rift/ai/RiftItemUse.java dev/rift/ai/RiftXbowCart.java dev/rift/ai/RiftCobweb.java dev/rift/ai/RiftDiagnostics.java dev/rift/ai/RiftSwitchGovernor.java dev/rift/ai/RiftSupplies.java dev/rift/ai/RiftCrystalCombo.java dev/rift/ai/RiftSwapPlanner.java"
+  javac -d out $P tests/AerialTest.java tests/TournamentTest.java tests/BrainTest.java tests/SystemsTest.java tests/UpgradeTest.java tests/SwitchGovernorTest.java tests/SuppliesTest.java tests/CrystalComboTest.java tests/SwapPlannerTest.java
+  for t in AerialTest TournamentTest BrainTest SystemsTest UpgradeTest SwitchGovernorTest SuppliesTest CrystalComboTest SwapPlannerTest; do java -cp out $t; done
+(If `javac` is missing: java -m jdk.compiler/com.sun.tools.javac.Main <same args>)

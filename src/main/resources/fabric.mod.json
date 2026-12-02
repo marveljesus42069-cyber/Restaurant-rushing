@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "riftlegion",
+  "version": "1.0.0",
+  "name": "RIFT + Obsidian Legion",
+  "description": "Adaptive Minecraft PvP combat AI (RIFT) and an army of obsidian soldiers that challenges it (Obsidian Legion), in one mod.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.rift.RiftMod", "dev.legion.mod.LegionMod"],
+    "client": ["dev.rift.RiftClient", "dev.legion.mod.LegionClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.2",
+    "fabric-api": "*"
+  }
+}
