@@ -4,7 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,7 +17,19 @@ jobs:
       - name: Pure-Java tests
         run: bash run-tests.sh
       - name: Build jar
-        run: gradle clean build -x test --stacktrace
+        id: build
+        continue-on-error: true
+        run: gradle clean build -x test --stacktrace --console=plain 2>&1 | tee build-log.txt; exit ${PIPESTATUS[0]}
+      - name: Publish build log to branch buildlog
+        if: always()
+        run: |
+          mkdir /tmp/bl && cp build-log.txt /tmp/bl/build-log.txt
+          cd /tmp/bl && git init -q && git checkout -q -b buildlog
+          git add . && git -c user.name=ci -c user.email=ci@example.com commit -qm "build log"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" buildlog
+      - name: Fail if build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: riftlegion-jar
