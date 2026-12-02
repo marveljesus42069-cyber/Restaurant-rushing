@@ -1242,9 +1242,11 @@ public final class RiftCombatBot extends PathfinderMob {
     public int meleeHits, critHits, jumpResets, critJumps;
     private int critActionCooldown;
 
+    private OpponentProfile currentOpponent;   // set by the fight goal, read by bot-level code
+
     private boolean maceDropThreatNow() {
         var e = getTarget();
-        return e != null && opponentProfile != null && opponentProfile.maceSightings >= 3
+        return e != null && currentOpponent != null && currentOpponent.maceSightings >= 3
                 && e.getMainHandItem().is(Items.MACE) && e.getDeltaMovement().y < -0.05;
     }
 
@@ -2211,7 +2213,7 @@ public final class RiftCombatBot extends PathfinderMob {
                     copyOpponentProfile(rememberedOpponentProfile, opponentProfile);
                 }
                 rememberedOpponentUuid = targetId;
-                rememberedOpponentProfile = opponentProfile;
+                rememberedOpponentProfile = opponentProfile; currentOpponent = opponentProfile;
                 shieldMemoryTicks = 0;
                 aerialMemoryTicks = 0;
                 targetJumpCount = 0;
@@ -2230,7 +2232,7 @@ public final class RiftCombatBot extends PathfinderMob {
             }
             // Read equipment changes and survival resources as part of the opponent model.
             if (opponentProfile != null) {
-                rememberedOpponentProfile = opponentProfile;
+                rememberedOpponentProfile = opponentProfile; currentOpponent = opponentProfile;
                 int armor = enemy.getArmorValue();
                 if (opponentProfile.lastArmor >= 0 && armor != opponentProfile.lastArmor)
                     opponentProfile.armorChanges = Math.min(100, opponentProfile.armorChanges + 1);
