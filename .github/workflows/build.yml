@@ -20,10 +20,22 @@ jobs:
         id: build
         continue-on-error: true
         run: gradle clean build -x test --stacktrace --console=plain 2>&1 | tee build-log.txt; exit ${PIPESTATUS[0]}
+      - name: Inspect Minecraft API names
+        if: always()
+        continue-on-error: true
+        run: |
+          J=$(find ~/.gradle .gradle -name 'minecraft*.jar' -size +10M 2>/dev/null | grep -v -i source | head -1)
+          echo "jar: $J" > api.txt
+          mkdir -p /tmp/mc && cd /tmp/mc && unzip -qo "$J" 'net/minecraft/world/entity/EntityType*' 'net/minecraft/world/entity/projectile/*' 'net/minecraft/world/entity/vehicle/*' 'net/minecraft/commands/CommandSourceStack*' 'net/minecraft/server/permissions/*' 2>/dev/null
+          cd - >/dev/null
+          { echo "== projectile/vehicle classes"; (cd /tmp/mc && find net/minecraft/world/entity/projectile net/minecraft/world/entity/vehicle -name '*.class' | grep -i -E 'arrow|wind|pearl|minecart|tnt|projectile' | sort)
+            echo "== EntityType fields"; javap -cp /tmp/mc net.minecraft.world.entity.EntityType | grep -i -E 'WIND|PEARL|MINECART|ARROW|TNT'
+            echo "== CommandSourceStack permission"; javap -cp /tmp/mc net.minecraft.commands.CommandSourceStack | grep -i -E 'permission'
+            echo "== permissions pkg"; (cd /tmp/mc && find net/minecraft/server/permissions -name '*.class'); } >> api.txt 2>&1
       - name: Publish build log to branch buildlog
         if: always()
         run: |
-          mkdir /tmp/bl && cp build-log.txt /tmp/bl/build-log.txt
+          mkdir /tmp/bl && cp build-log.txt /tmp/bl/build-log.txt && cp api.txt /tmp/bl/api.txt
           cd /tmp/bl && git init -q && git checkout -q -b buildlog
           git add . && git -c user.name=ci -c user.email=ci@example.com commit -qm "build log"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" buildlog
