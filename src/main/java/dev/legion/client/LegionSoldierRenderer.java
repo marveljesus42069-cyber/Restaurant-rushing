@@ -29,7 +29,8 @@ public final class LegionSoldierRenderer extends MobRenderer<LegionSoldier, Legi
 
     @Override public void extractRenderState(LegionSoldier entity, LegionRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
-        ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, itemModelResolver, partialTick);
+        // Vanilla humanoid extraction: attack swing, item use, crouch, elytra and arm poses. Without it the model never animates.
+        net.minecraft.client.renderer.entity.HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTick, itemModelResolver);
         state.commander = entity.isCommander();
         state.headEquipment = entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
         state.chestEquipment = entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);

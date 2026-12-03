@@ -31,7 +31,8 @@ public final class RiftCombatBotRenderer extends MobRenderer<RiftCombatBot, Rift
     @Override
     public void extractRenderState(RiftCombatBot entity, RiftRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
-        ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, itemModelResolver, partialTick);
+        // Vanilla humanoid extraction: attack swing, item use, crouch, elytra and arm poses. Without it the model never animates.
+        net.minecraft.client.renderer.entity.HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTick, itemModelResolver);
         state.headEquipment = entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
         state.chestEquipment = entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
         state.legsEquipment = entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS);
