@@ -109,3 +109,13 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 | AUTO quad start now uses RiftExplosiveChooser over 1-4 anchors and fires only the chosen count (RiftQuadAnchor.maxBlasts). Crystal/mace/melee offers are NOT in this comparison (separate controllers) and all four anchors are still placed, so a partial pick wastes the unfired ones | TESTED (module), bot wiring WRITTEN, not compiled |
 | Latency measures now recorded: RESPOND_CRYSTAL, MACE_COUNTER, ESCAPE_EXPLOSION (hazard seen -> resolved, failure if health dropped), SHIELD_PUNISH (block seen -> shield really down), COMBO_STAGE (quad blasts) | WRITTEN, not compiled. These are approximations, not exact reaction timings |
 | PUNISH_EXPOSED now recorded (shield lowered -> next real hit within 20 ticks, else failure). Combo scheduler still not driving the existing combos | NOT DONE |
+
+## Pass 23 (master prompt: Legion overhaul + RIFT voice)
+| Feature | State |
+|---|---|
+| LegionTactics (pure): 8 duties, bearings spread by golden angle, wider ring vs explosives, retreat <35% / resume >70%, flank behind enemy, tank on facing side, rush to interrupt explosive in hand or failed mace dive, focus-fire cap 60% | TESTED (TacticsTest, 19 checks), NOT run in game |
+| LegionTacticsGoal wired into LegionSoldier (positioning only; vanilla MeleeAttackGoal still does all attacking) | WRITTEN, compile via CI pending |
+| Archer / Crystal / Anchor duties only position at range; soldiers still carry swords (no bows, crystals, anchors yet) | NOT DONE |
+| Support duty does not yet walk to injured allies; commander target assignment is tested but the entity side still targets RIFT only | NOT DONE |
+| RiftVoice: "Okay. Warm-up's over." on first totem pop, taunts rate-limited; talk only, no stat change | TESTED (module), pop hook WRITTEN, taunt hook not wired |
+| Still missing vs prompt: dedicated W-tap/sprint-reset module, jitter fixes, Elytra audit, Thorns check in kit | NOT DONE / not verified |

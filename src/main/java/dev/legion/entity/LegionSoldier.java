@@ -20,7 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
- * One Legion soldier. Melee only in this pass: every class fights the same way. Tier does not change stats yet
+ * One Legion soldier. Melee soldiers with role-based positioning (LegionTactics): ring, flank, retreat, regroup, anti-RIFT rush. Archer/crystal/anchor duties position correctly but still carry swords (no ranged or explosive equipment yet). Tier does not change stats yet
  * (full netherite and a netherite sword; 20 health, no attribute tricks). The commander flag is synced so the client picks the skin.
  */
 public final class LegionSoldier extends Monster {
@@ -45,6 +45,7 @@ public final class LegionSoldier extends Monster {
     public int soldierId() { return soldierId; }
     public int squadId() { return squadId; }
     public Roster.Tier tier() { return tier; }
+    public Roster.SoldierClass soldierClass() { return soldierClass; }
 
     /**
      * Apply a roster entry. Every soldier wears full netherite and wields a netherite sword.
@@ -69,6 +70,7 @@ public final class LegionSoldier extends Monster {
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new LegionTacticsGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, net.minecraft.world.entity.player.Player.class, 8.0F));
         // RIFT is found by registry id so this mod never imports RIFT classes (predicate constructor signature unverified).
