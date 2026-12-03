@@ -1517,9 +1517,10 @@ public final class RiftCombatBot extends PathfinderMob {
             lastTraceState = st;
             dev.rift.ai.RiftTrace.add(now, "#" + getId() + " " + st + (enemy != null ? String.format(" dist=%.1f hp=%.0f enemyHp=%.0f", Math.sqrt(distanceToSqr(enemy)), getHealth(), enemy.getHealth()) : " (no target)"));
         }
-        if (enemy != null && enemy.isAlive() && distanceToSqr(enemy) < 400.0 && hasLineOfSight(enemy)) {
+        if (enemy != null && enemy.isAlive() && distanceToSqr(enemy) < 400.0) {
             double want = Math.toDegrees(Math.atan2(-(enemy.getX() - getX()), enemy.getZ() - getZ()));
-            if (dev.rift.ai.RiftTrace.angleOff(getYHeadRot(), want) > 60.0) {
+            // cheap angle test first; the line-of-sight raycast only runs when he really is turned away
+            if (dev.rift.ai.RiftTrace.angleOff(getYHeadRot(), want) > 60.0 && hasLineOfSight(enemy)) {
                 if (++lookAwayTicks == 20) dev.rift.ai.RiftTrace.add(now, "#" + getId() + " LOOK-AWAY 20 ticks, head " + Math.round(getYHeadRot()) + " body " + Math.round(yBodyRot) + " vs enemy bearing " + Math.round(want) + " in state " + st);
             } else if (lookAwayTicks >= 20) { dev.rift.ai.RiftTrace.add(now, "#" + getId() + " LOOK-AWAY ended after " + lookAwayTicks + " ticks"); lookAwayTicks = 0; }
             else lookAwayTicks = 0;
