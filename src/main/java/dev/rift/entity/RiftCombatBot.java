@@ -98,8 +98,8 @@ public final class RiftCombatBot extends PathfinderMob {
     private final dev.rift.ai.RiftSupplies supplies = new dev.rift.ai.RiftSupplies();
     private final dev.rift.ai.RiftSwitchGovernor switchGov = new dev.rift.ai.RiftSwitchGovernor();
     private Weapon appliedWeapon;
-    // ---- AUTO brain (RiftBrain). Gates are OPT-IN (-Drift.brain=true) until lab/in-game numbers validate the scoring. ----
-    private static final boolean BRAIN_GATES = Boolean.parseBoolean(System.getProperty("rift.brain", "false"));
+    // ---- AUTO brain (RiftBrain). Gates are ON by default (pass -Drift.brain=false to restore the old run-everything AUTO). Scoring is unit-tested but not yet validated in game. ----
+    private static final boolean BRAIN_GATES = Boolean.parseBoolean(System.getProperty("rift.brain", "true"));
     private final dev.rift.ai.RiftBrain brain = new dev.rift.ai.RiftBrain();
     private String autoPick = "sword";
     private double brainSegDealt, brainSegTaken, enemyBlockEma, enemyAirEma;

@@ -132,3 +132,9 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 | ROOT CAUSE candidate for weak play vs real players: all enemy prediction read getDeltaMovement(), which is zero/stale for real players on the server. Now RiftMotion measures velocity from positions each tick (teleport-safe, smoothed, bounded). 18 reads in RiftCombatBot/RiftSurvival switched to motionOf() | TESTED (MotionTest), wiring WRITTEN, NOT confirmed in game |
 | Renderers now call vanilla HumanoidMobRenderer.extractHumanoidRenderState (attack swing, item use, elytra, crouch poses) | Compiles, NOT confirmed in game |
 | Cart PvP: not changed yet. Known limits: one rail under a single predicted point, enemy must stay within 5.5 blocks of it, bow-draw prediction uses a genome constant, TNT fuse timing unverified | NOT DONE |
+
+## Pass 23d
+| Feature | State |
+|---|---|
+| AUTO brain gates now ON by default: AUTO runs one specialist chosen by RiftBrain (situation + counters to observed style + measured results, with hold/hysteresis) instead of every controller at once. Sequences already in progress (quad, cart, crystal, mace/aerial) still finish. Revert with -Drift.brain=false | WRITTEN, brain logic unit-tested, NOT validated in game |
+| Found: RiftSwordPlay (W-tap, S-tap, sprint reset, block-hit) exists and is tested but the bot never calls it. Mobs may not get the player sprint-knockback bonus, so wiring it blind could change nothing or hurt | NOT WIRED, needs in-game check |
