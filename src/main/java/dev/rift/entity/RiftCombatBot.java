@@ -902,6 +902,7 @@ public final class RiftCombatBot extends PathfinderMob {
         // A selected mode is exclusive: only auto enables every advanced combat system.
         tickBrain();
         traceFlight();
+        tickWebEscape();
         if (autoAllows("crystal", quad != null)) tickDoubleAnchor();
         if (autoAllows("cart", cartStage != 0)) tickCartCombo();
         if (autoAllows("cart", cobweb.placing())) tickCobweb();
@@ -1350,7 +1351,8 @@ public final class RiftCombatBot extends PathfinderMob {
                         r2.enemyHasTotem(), r2.selfHasTotem());
                 if (cand == null || v > bestV) { cand = c2; bestV = v; }
             }
-            if (cand == null) return;
+            if (cand == null) { if (tickCount % 100 == 0) dev.rift.ai.RiftTrace.add(level().getGameTime(), String.format("crystal: enemy in range (%.1f) but no base passed the damage/safety check", Math.sqrt(d2))); return; }
+            dev.rift.ai.RiftTrace.add(level().getGameTime(), "crystal: starting at " + cand.toShortString());
             crystalBase = cand;
             crystalCombo.begin();
             setSprinting(false);
@@ -1466,6 +1468,35 @@ public final class RiftCombatBot extends PathfinderMob {
     private ItemStack cobwebStack, kitObsidian, kitCrystal;
 
     // ---- Xbow Cart: real crossbow loading, real Flint and Steel, confirmed from the world ----
+    private int webMiningTicks;
+    private final dev.rift.ai.RiftWebBreak.Miner webMiner = new dev.rift.ai.RiftWebBreak.Miner();
+    /**
+     * Stuck in a cobweb: break it the way a player would. Needs the sword in hand and the cobweb in view, and takes the vanilla
+     * mining time (8 ticks with a sword). Skipped for a tick when the enemy is in reach and a hit is ready, so he can still fight.
+     */
+    private void tickWebEscape() {
+        if (level().isClientSide() || cobweb.placing()) { webMiningTicks = 0; return; }
+        net.minecraft.core.BlockPos feet = blockPosition();
+        net.minecraft.core.BlockPos head = net.minecraft.core.BlockPos.containing(getEyePosition());
+        net.minecraft.core.BlockPos web = isWeb(level().getBlockState(feet)) ? feet : isWeb(level().getBlockState(head)) ? head : null;
+        if (web == null) { if (webMiningTicks > 0) dev.rift.ai.RiftTrace.add(level().getGameTime(), "WEB: free"); webMiningTicks = 0; webMiner.reset(); return; }
+        var enemy = getTarget();
+        if (enemy != null && enemy.isAlive() && distanceToSqr(enemy) <= 6.25 && hasLineOfSight(enemy)
+                && dev.rift.ai.RiftFairness.strength(level().getGameTime() - lastMeleeTick, dev.rift.ai.RiftFairness.attackSpeedOf("sword")) >= 0.9) return;
+        if (webMiningTicks == 0) dev.rift.ai.RiftTrace.add(level().getGameTime(), "WEB: stuck, breaking it with the sword");
+        requestWeapon(Weapon.SWORD, RiftWeaponAuthority.COMBO, 6);
+        if (!getMainHandItem().is(Items.NETHERITE_SWORD)) return;                   // mining starts once the sword is really in hand
+        lookControl.setLookAt(web.getX() + 0.5, web.getY() + 0.5, web.getZ() + 0.5);
+        webMiningTicks++;
+        if (webMiningTicks % 4 == 1) swing(InteractionHand.MAIN_HAND);
+        double perTick = dev.rift.ai.RiftWebBreak.progressPerTick(dev.rift.ai.RiftWebBreak.SWORD_WEB_SPEED, dev.rift.ai.RiftWebBreak.COBWEB_HARDNESS, true, onGround(), isInWater());
+        if (webMiner.tick(web.asLong(), perTick)) {
+            level().destroyBlock(web, true, this);
+            dev.rift.ai.RiftTrace.add(level().getGameTime(), "WEB: broken after " + webMiningTicks + " ticks");
+            webMiningTicks = 0;
+        }
+    }
+
     private String lastTraceState = "";
     private int lookAwayTicks;
     /** Flight recorder: logs every change of what he is doing, and any stretch where he is not facing his enemy. */
@@ -1473,7 +1504,7 @@ public final class RiftCombatBot extends PathfinderMob {
         if (level().isClientSide()) return;
         var enemy = getTarget();
         String st = "mode=" + autoPick + " wind=" + windLaunch.phase() + " aerial=" + aerial.active() + " cart=" + cartStage
-                + " quad=" + (quad != null) + " crystal=" + crystalCombo.active() + " heal=" + healing + " fly=" + isFallFlying();
+                + " xbow=" + xbow.phase() + " quad=" + (quad != null) + " crystal=" + crystalCombo.active() + " web=" + (webMiningTicks > 0) + " heal=" + healing + " fly=" + isFallFlying();
         long now = level().getGameTime();
         if (!st.equals(lastTraceState)) {
             lastTraceState = st;
@@ -1568,6 +1599,10 @@ public final class RiftCombatBot extends PathfinderMob {
                 if (lastPlacedCart != null && lastPlacedCart.isAlive()) lastPlacedCart.discard();
                 if (cartPlacement != null && level().getBlockState(cartPlacement).is(net.minecraft.world.level.block.Blocks.RAIL))
                     level().removeBlock(cartPlacement, false);
+                dev.rift.ai.RiftTrace.add(level().getGameTime(), "XBOW CART ended: " + (xbow.phase() == dev.rift.ai.RiftXbowCart.Phase.ABORTED
+                        ? "ABORTED in phase " + xbow.abortedIn() + " after " + xbow.abortedAtTick() + " ticks (flint in hand=" + getMainHandItem().is(Items.FLINT_AND_STEEL)
+                        + ", crossbow charged=" + crossbowIsCharged(kitCrossbow) + ", fire lit=" + (cartFirePlacement != null && level().getBlockState(cartFirePlacement).is(net.minecraft.world.level.block.Blocks.FIRE)) + ")"
+                        : "finished, hits=" + xbow.hits() + " misses=" + xbow.misses()));
                 xbowArrowFired = false;
                 nextInstaCart = true;
                 org.slf4j.LoggerFactory.getLogger("RIFT").info("Xbow Cart finished (hits {}, misses {}, aborts {}, flint real {}, fallback {})",
@@ -1613,15 +1648,31 @@ public final class RiftCombatBot extends PathfinderMob {
         net.minecraft.world.entity.Entity found = cartTargetUuid == null ? null : level().getEntity(cartTargetUuid);
         if (!(found instanceof net.minecraft.world.entity.LivingEntity enemy) || !enemy.isAlive() || instaRail == null
                 || !getMainHandItem().is(Items.BOW) || !isUsingItem()
-                || enemy.distanceToSqr(Vec3.atCenterOf(instaRail)) > 30.25
+                || enemy.distanceToSqr(Vec3.atCenterOf(instaRail)) > 100.0     // wide while drawing: the rail is re-aimed at release
                 || !level().getBlockState(instaRail).isAir()) {
+            dev.rift.ai.RiftTrace.add(level().getGameTime(), "INSTA CART aborted mid-draw (target lost, bow dropped, or rail blocked)");
             abortInsta(60);       // setup became invalid mid-draw: do not release
             return;
         }
         Vec3 cartCenter = Vec3.atCenterOf(instaRail).add(0.0, 0.05, 0.0);
-        lookControl.setLookAt(cartCenter.x, cartCenter.y, cartCenter.z);
+        lookControl.setLookAt(enemy, 40.0F, 40.0F);   // keep watching the enemy during the draw; the rail is re-aimed at release
         int want = (int) Math.max(3.0, Math.min(25.0, activeGenome.param("bowReleaseTicks", 20.0F)));
         if (bowDrawTicks < want) return;
+        // Re-aim at the moment of release: the enemy has moved during the draw. Lead by the arrow's real flight time using the measured velocity.
+        {
+            double flight = Math.sqrt(distanceToSqr(Vec3.atCenterOf(instaRail))) / Math.max(1.0, 3.0 * dev.rift.ai.RiftCombatMath.bowPower(bowDrawTicks));
+            Vec3 pred = enemy.position().add(motionOf(enemy).scale(flight));
+            net.minecraft.core.BlockPos best = null;
+            for (net.minecraft.core.BlockPos cand : new net.minecraft.core.BlockPos[]{
+                    net.minecraft.core.BlockPos.containing(pred.x, enemy.getY(), pred.z), enemy.blockPosition(), instaRail}) {
+                if (level().getBlockState(cand).isAir() && level().getBlockState(cand.below()).isSolid()
+                        && distanceToSqr(Vec3.atCenterOf(cand)) >= 36.0 && hasLineOfSight(enemy)) { best = cand; break; }
+            }
+            if (best == null) { dev.rift.ai.RiftTrace.add(level().getGameTime(), "INSTA CART aborted at release: no valid rail spot near the enemy"); abortInsta(60); return; }
+            if (!best.equals(instaRail)) dev.rift.ai.RiftTrace.add(level().getGameTime(), "INSTA CART re-aimed rail to " + best.toShortString() + " (enemy moved)");
+            instaRail = best;
+            cartCenter = Vec3.atCenterOf(instaRail).add(0.0, 0.05, 0.0);
+        }
         float power = (float) dev.rift.ai.RiftCombatMath.bowPower(bowDrawTicks);   // vanilla BowItem power curve
         if (power < 0.35F) { abortInsta(60); return; }                  // too weak to be worth shooting
         if (!placeTntMinecart(instaRail)) { abortInsta(60); return; }
@@ -1654,6 +1705,7 @@ public final class RiftCombatBot extends PathfinderMob {
         boolean gone = instaCart == null || !instaCart.isAlive();
         if (gone) {
             instaCartHits++;
+            dev.rift.ai.RiftTrace.add(level().getGameTime(), "INSTA CART detonated after " + instaWatchTicks + " ticks");
             org.slf4j.LoggerFactory.getLogger("RIFT").info("Insta Cart detonated after {} ticks (hits {}, misses {})",
                     instaWatchTicks, instaCartHits, instaCartMisses);
             instaCart = null; instaRail = null;
@@ -1662,6 +1714,7 @@ public final class RiftCombatBot extends PathfinderMob {
         }
         if (instaWatchTicks > 40) {
             instaCartMisses++;
+            dev.rift.ai.RiftTrace.add(level().getGameTime(), "INSTA CART missed (cart still standing after 40 ticks)");
             org.slf4j.LoggerFactory.getLogger("RIFT").info("Insta Cart missed (hits {}, misses {})", instaCartHits, instaCartMisses);
             instaCart.discard();
             if (instaRail != null && level().getBlockState(instaRail).is(net.minecraft.world.level.block.Blocks.RAIL))

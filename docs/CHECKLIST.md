@@ -152,3 +152,12 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 |---|---|
 | Attribute swap, breach swap, stun slam: ALREADY existed (RiftSwapPlanner, shared cooldown ticker, picks the item whose cooldown is ready) | TESTED earlier, not validated in game |
 | NEW: a falling mace smash (fall > 1.5, smash bonus > 0) may swing before the mace cooldown recovers; the base damage is still scaled by cooldown, only the unscaled smash bonus is free. On the ground the cooldown still applies. Revert with -Drift.smashAnyCooldown=false | TESTED (SmashTest), ASSUMES the bonus is unscaled in 26.2 (unmeasured) |
+
+## Pass 23g
+| Feature | State |
+|---|---|
+| RiftWebBreak: stuck in a cobweb he mines it with the sword in the vanilla time (8 ticks grounded, x5 slower airborne), looks at it, skips a tick to hit when the enemy is in reach and a hit is ready | TESTED (WebBreakTest), bot wiring WRITTEN, NOT confirmed in game |
+| Insta cart: rail spot is now re-aimed at the moment of release from the enemy's measured velocity and the arrow's flight time; draw no longer aborts when the enemy drifts up to 10 blocks; he watches the enemy while drawing | WRITTEN, NOT confirmed in game |
+| Xbow cart "forgot the flint and steel": cause NOT found from code. The recorder now logs where it aborted (phase, ticks, flint in hand, crossbow charged, fire lit) | OPEN, needs the trace |
+| Crystals: combo only starts at 2-5 blocks and when the real damage/safety check passes. Recorder logs when he is in range but no base qualifies | OPEN, needs the trace |
+| /rift latency: green click-to-copy button for the whole report, also saved to rift-report.txt | WRITTEN, ClickEvent.CopyToClipboard API unverified until CI |

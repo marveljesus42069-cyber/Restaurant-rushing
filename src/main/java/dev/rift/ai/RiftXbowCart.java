@@ -35,7 +35,11 @@ public final class RiftXbowCart {
     }
 
     private void go(Phase p) { phase = p; phaseTicks = 0; }
-    private Order abort() { aborts++; go(Phase.ABORTED); return Order.CLEANUP; }
+    private Phase abortedIn = Phase.IDLE; private int abortedAtTick;
+    private Order abort() { aborts++; abortedIn = phase; abortedAtTick = totalTicks; go(Phase.ABORTED); return Order.CLEANUP; }
+    /** Where the last run was aborted, for the flight recorder (IDLE if it never aborted). */
+    public Phase abortedIn() { return abortedIn; }
+    public int abortedAtTick() { return abortedAtTick; }
 
     /** One call per bot tick. Returns the single real-world order for this tick. */
     public Order tick(Report r) {
