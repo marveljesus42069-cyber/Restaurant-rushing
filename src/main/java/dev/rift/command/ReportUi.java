@@ -22,12 +22,14 @@ public final class ReportUi {
         } catch (java.io.IOException | RuntimeException e) { return ""; }
     }
 
-    /** Sends button, file note and full text to a single player or command source. */
+    /** Chat stays short: the copy button, the file note and a 3-line preview. The full text is behind the button and in the file. */
     public static void send(java.util.function.Consumer<Component> out, String label, String fileName, String text) {
+        String[] lines = text.split("\\n");
         out.accept(copyButton(label, text));
+        out.accept(Component.literal("Report is " + lines.length + " lines, too long for chat: click the green line above to copy it all, then paste it."));
         String note = save(fileName, text);
         if (!note.isEmpty()) out.accept(Component.literal(note));
-        out.accept(Component.literal(text));
+        for (int i = 0; i < Math.min(3, lines.length); i++) out.accept(Component.literal(lines[i]));
     }
 
     /** Same, to everyone on the server. */
