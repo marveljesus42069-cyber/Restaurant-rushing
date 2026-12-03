@@ -943,6 +943,20 @@ public final class RiftCombatBot extends PathfinderMob {
                 if (threat != null) setTarget(threat);
             }
         }
+        // Crowd fights: finish the weakest close attacker first (visible info only). Never switch while a combo is mid-sequence.
+        if (tickCount % 6 == 0 && quad == null && getTarget() instanceof Monster) {
+            var foes = new java.util.ArrayList<dev.rift.ai.RiftCrowd.Foe>();
+            java.util.Map<Integer, net.minecraft.world.entity.LivingEntity> byId = new java.util.HashMap<>();
+            for (Monster m : level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(8.0), mob -> mob.isAlive() && mob != this)) {
+                foes.add(new dev.rift.ai.RiftCrowd.Foe(m.getId(), Math.sqrt(distanceToSqr(m)), m.getHealth() / Math.max(1.0F, m.getMaxHealth()), m.getTarget() == this));
+                byId.put(m.getId(), m);
+            }
+            if (foes.size() > 1) {
+                int pick = dev.rift.ai.RiftCrowd.pick(foes, getTarget().getId());
+                var chosen = byId.get(pick);
+                if (chosen != null && chosen != getTarget()) setTarget(chosen);
+            }
+        }
     }
 
     /**

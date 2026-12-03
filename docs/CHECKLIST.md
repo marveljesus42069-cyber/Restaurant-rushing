@@ -119,3 +119,9 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 | Support duty does not yet walk to injured allies; commander target assignment is tested but the entity side still targets RIFT only | NOT DONE |
 | RiftVoice (chat lines): REMOVED at user request. RIFT no longer talks in chat |
 | Still missing vs prompt: dedicated W-tap/sprint-reset module, jitter fixes, Elytra audit, Thorns check in kit | NOT DONE / not verified |
+
+## Pass 23b
+| Feature | State |
+|---|---|
+| RiftCrowd: against several Monster foes RIFT finishes the weakest close attacker first, sticky to avoid flip-flop; only while no quad sequence is running and only when his target is already a Monster (players are never swapped away) | TESTED (CrowdTest), bot wiring WRITTEN, compile via CI pending, NOT run in game |
+| Not addressed yet: escaping a surround (moving to the open side), swarm totem budget | NOT DONE |
