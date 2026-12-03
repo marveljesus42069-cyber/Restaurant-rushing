@@ -308,7 +308,7 @@ public final class RiftCombatBot extends PathfinderMob {
                 getBoundingBox().inflate(9.0, 16.0, 9.0), x -> x != this && x.isAlive() && hasLineOfSight(x))) {
             if (!e.getMainHandItem().is(Items.MACE)) continue;
             boolean above = e.getY() > getY() + 2.0;
-            boolean falling = !e.onGround() && e.getDeltaMovement().y < -0.3;
+            boolean falling = !e.onGround() && motionOf(e).y < -0.3;
             if (above || falling) { threat = true; break; }
         }
         if (!threat)
@@ -943,6 +943,7 @@ public final class RiftCombatBot extends PathfinderMob {
                 if (threat != null) setTarget(threat);
             }
         }
+        if (getTarget() != null) motionOf(getTarget());   // keep the velocity estimate fresh every tick
         // Crowd fights: finish the weakest close attacker first (visible info only). Never switch while a combo is mid-sequence.
         if (tickCount % 6 == 0 && quad == null && getTarget() instanceof Monster) {
             var foes = new java.util.ArrayList<dev.rift.ai.RiftCrowd.Foe>();
@@ -1025,7 +1026,7 @@ public final class RiftCombatBot extends PathfinderMob {
         boolean headroom = true;
         for (int i = 1; i <= 12 && headroom; i++)
             if (!level().getBlockState(blockPosition().above(i)).isAir()) headroom = false;
-        Vec3 v = getDeltaMovement(), ev = enemy.getDeltaMovement();
+        Vec3 v = getDeltaMovement(), ev = motionOf(enemy);
         var out = aerial.step(new RiftAerial.Input(getX(), getY(), getZ(), v.x, v.y, v.z,
                 enemy.getX(), enemy.getY(), enemy.getZ(), ev.x, ev.y, ev.z,
                 onGround(), enemy.isBlocking(), fallDistance, headroom, windChargeCooldown <= 0 && supplies.has(dev.rift.ai.RiftSupplies.Item.WIND_CHARGE)));
@@ -1096,7 +1097,7 @@ public final class RiftCombatBot extends PathfinderMob {
         if (cancelVictim != null || !autoAllows("mace", false) || aerial.active() || windLaunch.active()) return;
         var enemy = getTarget();
         if (enemy == null || !enemy.isAlive()) return;
-        Vec3 ev = enemy.getDeltaMovement();
+        Vec3 ev = motionOf(enemy);
         var d = windCancel.decide(new dev.rift.ai.RiftWindCancel.View(
                 supplies.has(dev.rift.ai.RiftSupplies.Item.WIND_CHARGE), sinceCancelThrow, enemy.getMainHandItem().is(Items.MACE),
                 enemy.getX(), enemy.getY(), enemy.getZ(), ev.x, ev.y, ev.z, getX(), getY(), getZ()));
@@ -1204,7 +1205,7 @@ public final class RiftCombatBot extends PathfinderMob {
         if (distance < 64.0 || distance > 625.0) return;
 
         // Aim at where the opponent is likely to be when the cart detonates.
-        Vec3 predicted = enemy.position().add(enemy.getDeltaMovement().scale(activeGenome.predictionTicks()));
+        Vec3 predicted = enemy.position().add(motionOf(enemy).scale(activeGenome.predictionTicks()));
         net.minecraft.core.BlockPos railPos = net.minecraft.core.BlockPos.containing(
                 predicted.x, enemy.getY(), predicted.z);
         if (!level().getBlockState(railPos).isAir()
@@ -1261,7 +1262,7 @@ public final class RiftCombatBot extends PathfinderMob {
     private boolean maceDropThreatNow() {
         var e = getTarget();
         return e != null && currentOpponent != null && currentOpponent.maceSightings >= 3
-                && e.getMainHandItem().is(Items.MACE) && e.getDeltaMovement().y < -0.05;
+                && e.getMainHandItem().is(Items.MACE) && motionOf(e).y < -0.05;
     }
 
     private dev.rift.ai.RiftCrit.State critState(double attackCharge, double reach, boolean inReach) {
@@ -1400,7 +1401,7 @@ public final class RiftCombatBot extends PathfinderMob {
 
     /** World report for the crystal combo. Damage figures are estimates (RiftCombatMath); enemy exposure is approximated by line of sight, self exposure is assumed worst case (1.0). */
     private dev.rift.ai.RiftCrystalCombo.Report crystalReport(net.minecraft.world.entity.LivingEntity enemy, net.minecraft.core.BlockPos base) {
-        Vec3 ep = enemy.position().add(enemy.getDeltaMovement().x * 3.0, 0.0, enemy.getDeltaMovement().z * 3.0);   // where they will be at the blast
+        Vec3 ep = enemy.position().add(motionOf(enemy).x * 3.0, 0.0, motionOf(enemy).z * 3.0);   // where they will be at the blast
         var baseState = level().getBlockState(base);
         boolean solid = isCrystalBase(baseState);
         boolean placeable = baseState.isAir() && !base.equals(blockPosition());
@@ -1438,7 +1439,7 @@ public final class RiftCombatBot extends PathfinderMob {
                 cobwebPos != null && isWeb(level().getBlockState(cobwebPos)),
                 isWeb(level().getBlockState(mine)) || isWeb(level().getBlockState(mine.above())),
                 isWeb(level().getBlockState(feet)) || isWeb(level().getBlockState(feet.above())),
-                dist, free, cartPlanned, enemy.getDeltaMovement().horizontalDistanceSqr() > 0.004);
+                dist, free, cartPlanned, motionOf(enemy).horizontalDistanceSqr() > 0.004);
         if (!cobweb.placing()) {
             var want = cobweb.want(report);
             if (want == dev.rift.ai.RiftCobweb.Purpose.NONE) return;
@@ -1464,6 +1465,13 @@ public final class RiftCombatBot extends PathfinderMob {
     private ItemStack cobwebStack, kitObsidian, kitCrystal;
 
     // ---- Xbow Cart: real crossbow loading, real Flint and Steel, confirmed from the world ----
+    private final dev.rift.ai.RiftMotion motion = new dev.rift.ai.RiftMotion();
+    /** Measured velocity of another entity (position change per tick). Real players' getDeltaMovement() is unreliable on the server. */
+    Vec3 motionOf(net.minecraft.world.entity.Entity e) {
+        var v = motion.observe(e.getId(), e.getX(), e.getY(), e.getZ(), level().getGameTime());
+        return new Vec3(v.x(), v.y(), v.z());
+    }
+
     private final dev.rift.ai.RiftXbowCart xbow = new dev.rift.ai.RiftXbowCart();
     public int flintRealUses, flintFallbackUses;
 
@@ -1757,7 +1765,7 @@ public final class RiftCombatBot extends PathfinderMob {
             var q = new dev.rift.ai.RiftQuadAnchor(1, Integer.getInteger("rift.anchorSpacing", 2),
                     Boolean.parseBoolean(System.getProperty("rift.anchorFast", "true")));
             double armor = getArmorValue(), tough = getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
-            Vec3 tp = enemy.position().add(enemy.getDeltaMovement().scale(2.0));
+            Vec3 tp = enemy.position().add(motionOf(enemy).scale(2.0));
             if (!q.plan(new double[]{getX(), getY(), getZ()}, new double[]{tp.x, tp.y, tp.z}, cand.toArray(new int[0][]), world, (int) armor, 16, tick)) return;
             int diff = level().getDifficulty().getId();
             double[] ev = q.expectedDamage(4, armor, tough, 16, diff);
@@ -1774,7 +1782,7 @@ public final class RiftCombatBot extends PathfinderMob {
             }
             boolean foeTotem = enemy.getMainHandItem().is(Items.TOTEM_OF_UNDYING) || enemy.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
             var sit = new dev.rift.ai.RiftExplosiveChooser.Situation(enemy.getHealth(), enemy.getAbsorptionAmount(), foeTotem, getHealth(), getAbsorptionAmount(),
-                    getOffhandItem().is(Items.TOTEM_OF_UNDYING), totemReserve, false, enemy.getDeltaMovement().horizontalDistanceSqr() > 0.04,
+                    getOffhandItem().is(Items.TOTEM_OF_UNDYING), totemReserve, false, motionOf(enemy).horizontalDistanceSqr() > 0.04,
                     enemy.getMainHandItem().is(Items.ENDER_PEARL), false, false, false);
             var pick = dev.rift.ai.RiftExplosiveChooser.choose(sit, offers);
             int nPick = dev.rift.ai.RiftExplosiveChooser.anchors(pick.option());
@@ -2273,7 +2281,7 @@ public final class RiftCombatBot extends PathfinderMob {
             Vec3 horizontalEnemyToBot = new Vec3(enemyToBot.x, 0.0, enemyToBot.z);
             int radialDirection = 0;
             if (horizontalEnemyToBot.lengthSqr() > 0.01) {
-                double radialVelocity = enemy.getDeltaMovement().dot(horizontalEnemyToBot.normalize());
+                double radialVelocity = motionOf(enemy).dot(horizontalEnemyToBot.normalize());
                 if (radialVelocity > 0.065) radialDirection = 1;
                 else if (radialVelocity < -0.065) radialDirection = -1;
             }
@@ -2388,7 +2396,7 @@ public final class RiftCombatBot extends PathfinderMob {
             // lateral angle; aerial strings get a grounded sidestep rather than
             // jumping into the opponent's next hit.
             if (enemyComboPressureTicks > 0 && distance < 25.0) {
-                Vec3 enemyMotion = enemy.getDeltaMovement();
+                Vec3 enemyMotion = motionOf(enemy);
                 double cross = enemyMotion.x * (getZ() - enemy.getZ())
                         - enemyMotion.z * (getX() - enemy.getX());
                 if (Math.abs(cross) > 0.015) strafe = cross > 0.0 ? -1.0F : 1.0F;
@@ -2417,7 +2425,7 @@ public final class RiftCombatBot extends PathfinderMob {
                 // If the opponent repeatedly taps backward to escape, cut off the
                 // retreat line rather than chasing their current position.
                 if (backwardBursts >= 3 && distance > 9.0 && distance < 144.0) {
-                    Vec3 retreatMotion = enemy.getDeltaMovement();
+                    Vec3 retreatMotion = motionOf(enemy);
                     double intercept = Math.min(5.0, Math.sqrt(distance) * 0.45);
                     getNavigation().moveTo(
                             enemy.getX() + Math.max(-1.8, Math.min(1.8, retreatMotion.x * intercept)),
@@ -2431,7 +2439,7 @@ public final class RiftCombatBot extends PathfinderMob {
                 // frequent jumpers get anticipated with the mace.
                 boolean shieldHabit = shield || shieldMemoryTicks >= 12;
                 boolean aerialOpening = distance < 64.0
-                        && (enemy.getDeltaMovement().y < -0.15 || enemy.getY() > getY() + 1.25);
+                        && (motionOf(enemy).y < -0.15 || enemy.getY() > getY() + 1.25);
                 boolean jumpHabit = aerialMemoryTicks >= 8 || (targetJumpCount >= 3 && targetAirborne);
                 boolean armorNearBreak = hasNearlyBrokenArmor(enemy);
                 boolean armoredTarget = enemy.getArmorValue() >= 15 && !armorNearBreak;
@@ -2479,7 +2487,7 @@ public final class RiftCombatBot extends PathfinderMob {
                         ? createBreachMace() : new ItemStack(Items.NETHERITE_SWORD);
                 // Against a repeatedly observed mace user, favor lateral movement and
                 // avoid jumping into their falling-attack window.
-                if (maceThreat && distance < 25.0 && enemy.getDeltaMovement().y < -0.05) {
+                if (maceThreat && distance < 25.0 && motionOf(enemy).y < -0.05) {
                     // A known mace user is descending inside close range: break
                     // the vertical trade with a fast lateral escape, not a jump.
                     Vec3 away = position().subtract(enemy.position());
@@ -2574,7 +2582,7 @@ public final class RiftCombatBot extends PathfinderMob {
             boolean enemyMaceDropThreat = opponentProfile != null
                     && opponentProfile.maceSightings >= 3
                     && enemy.getMainHandItem().is(Items.MACE)
-                    && enemy.getDeltaMovement().y < -0.05;
+                    && motionOf(enemy).y < -0.05;
             // Set up a real falling mace hit against grounded, armored targets.
             // The lead vector accounts for their current movement so the jump is
             // aimed at where they are going, not where they were.
@@ -2584,7 +2592,7 @@ public final class RiftCombatBot extends PathfinderMob {
                     && distance > 9.0 && distance < 36.0
                     && level().getBlockState(blockPosition().above(2)).isAir()
                     && getRandom().nextFloat() < activeGenome.jumpChance()) {
-                Vec3 predictedTarget = enemy.position().add(enemy.getDeltaMovement().scale(3.0));
+                Vec3 predictedTarget = enemy.position().add(motionOf(enemy).scale(3.0));
                 Vec3 toward = predictedTarget.subtract(position());
                 toward = new Vec3(toward.x, 0.0, toward.z);
                 if (toward.lengthSqr() > 0.01) {
@@ -2621,7 +2629,7 @@ public final class RiftCombatBot extends PathfinderMob {
             if (distance > 12.0 && getRandom().nextInt(7) == 0) {
                 // Lead a moving target slightly so pursuit cuts off its path
                 // instead of repeatedly aiming at the position it just left.
-                Vec3 targetMotion = enemy.getDeltaMovement();
+                Vec3 targetMotion = motionOf(enemy);
                 double leadTicks = Math.min(activeGenome.predictionTicks(), Math.sqrt(distance) * 0.35);
                 double leadX = Math.max(-1.5, Math.min(1.5, targetMotion.x * leadTicks));
                 double leadZ = Math.max(-1.5, Math.min(1.5, targetMotion.z * leadTicks));

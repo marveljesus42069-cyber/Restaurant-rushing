@@ -156,9 +156,9 @@ public final class RiftSurvival {
             ledger.put(RiftThreatLedger.explosion("t" + e.getId(), RiftThreatLedger.Kind.TNT_CART, 4.0, p.distanceTo(bot.position()), bot.survivalExposure(p), now + 2, m, visible(e)));
         }
         for (LivingEntity e : lvl.getEntitiesOfClass(LivingEntity.class, bot.getBoundingBox().inflate(9.0, 16.0, 9.0), x -> x != bot && x.isAlive() && x.getMainHandItem().is(Items.MACE))) {
-            double above = e.getY() - bot.getY(); boolean falling = !e.onGround() && e.getDeltaMovement().y < -0.3;
+            double above = e.getY() - bot.getY(); boolean falling = !e.onGround() && bot.motionOf(e).y < -0.3;
             if (above <= 2.0 && !falling) continue;
-            double vy = Math.max(0.4, -e.getDeltaMovement().y); long eta = now + (long) Math.ceil(Math.max(0.0, above) / vy);
+            double vy = Math.max(0.4, -bot.motionOf(e).y); long eta = now + (long) Math.ceil(Math.max(0.0, above) / vy);
             ledger.put(RiftThreatLedger.mace("m" + e.getId(), Math.max(0.0, e.fallDistance) + Math.max(0.0, above), 0, eta, m, visible(e)));
         }
         for (Projectile pr : lvl.getEntitiesOfClass(Projectile.class, bot.getBoundingBox().inflate(16.0), x -> x.isAlive() && x.getOwner() != bot && x instanceof AbstractArrow)) {

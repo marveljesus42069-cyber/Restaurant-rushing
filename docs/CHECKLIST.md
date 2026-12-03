@@ -125,3 +125,10 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 |---|---|
 | RiftCrowd: against several Monster foes RIFT finishes the weakest close attacker first, sticky to avoid flip-flop; only while no quad sequence is running and only when his target is already a Monster (players are never swapped away) | TESTED (CrowdTest), bot wiring WRITTEN, compile via CI pending, NOT run in game |
 | Not addressed yet: escaping a surround (moving to the open side), swarm totem budget | NOT DONE |
+
+## Pass 23c
+| Feature | State |
+|---|---|
+| ROOT CAUSE candidate for weak play vs real players: all enemy prediction read getDeltaMovement(), which is zero/stale for real players on the server. Now RiftMotion measures velocity from positions each tick (teleport-safe, smoothed, bounded). 18 reads in RiftCombatBot/RiftSurvival switched to motionOf() | TESTED (MotionTest), wiring WRITTEN, NOT confirmed in game |
+| Renderers now call vanilla HumanoidMobRenderer.extractHumanoidRenderState (attack swing, item use, elytra, crouch poses) | Compiles, NOT confirmed in game |
+| Cart PvP: not changed yet. Known limits: one rail under a single predicted point, enemy must stay within 5.5 blocks of it, bow-draw prediction uses a genome constant, TNT fuse timing unverified | NOT DONE |
