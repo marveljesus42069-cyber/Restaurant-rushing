@@ -16,6 +16,12 @@ public final class RiftSwapPlanner {
     public static final double BASE = 1.0, SWORD_DMG = BASE + 7.0 + 3.0 /* Sharpness V */, AXE_DMG = BASE + 9.0,
             MACE_DMG = BASE + 6.0;
     public static final int BREACH_LEVEL = 4, STUN_SLAM_WINDOW = 14;
+    /**
+     * A falling mace smash may swing before the mace's own cooldown has recovered: the smash bonus is not scaled by the
+     * cooldown (the base damage still is, see expected()), so the cooldown only limits hits on the ground. ASSUMED from the
+     * vanilla attack formula, not yet measured on 26.2. Turn off with -Drift.smashAnyCooldown=false.
+     */
+    public static final boolean SMASH_IGNORES_COOLDOWN = !"false".equals(System.getProperty("rift.smashAnyCooldown"));
     public static final double MIN_STRENGTH = 0.9, MELEE_REACH = 3.0;
 
     public record Situation(boolean targetBlocking, double fallDistance, boolean falling, double reach,
@@ -65,7 +71,8 @@ public final class RiftSwapPlanner {
         if (p == Pick.MACE && !s.hasMace()) return false;
         if (s.reach() > MELEE_REACH) return false;
         boolean stunSlam = p == Pick.MACE && s.stunSlamWindow() && s.falling() && smashBonus(s) > 0;
-        return stunSlam || strength(p, s.ticksSinceLastHit()) >= MIN_STRENGTH;
+        boolean freeSmash = SMASH_IGNORES_COOLDOWN && p == Pick.MACE && s.falling() && smashBonus(s) > 0;
+        return stunSlam || freeSmash || strength(p, s.ticksSinceLastHit()) >= MIN_STRENGTH;
     }
 
     /** @return best usable item, or null when nothing can legitimately hit right now (do not swap, do not swing). */

@@ -20,7 +20,9 @@ public class SwapPlannerTest {
         var stun = s(false, 8, true, 2.5, 20, 1, true, true, true);
         check(pick(stun) == Pick.MACE, "stun slam window: mace smash right after the axe hit");
         var noStun = s(false, 8, true, 2.5, 20, 1, false, true, true);
-        check(pick(noStun) != Pick.MACE, "no stun window: mace is NOT allowed on a recovering cooldown");
+        check((pick(noStun) == Pick.MACE) == RiftSwapPlanner.SMASH_IGNORES_COOLDOWN, "no stun window: a falling smash follows the free-smash rule (on by default)");
+        var grounded = s(false, 0, false, 2.5, 20, 1, false, true, true);
+        check(pick(grounded) != Pick.MACE, "on the ground the mace is NOT allowed on a recovering cooldown");
         check(pick(s(false, 0.5, false, 2.5, 20, 1, true, true, true)) != Pick.MACE, "stun window needs a real smash (fall distance), not a free hit");
 
         // attribute swap: mace just hit, sword cooldown is shorter

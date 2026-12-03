@@ -146,3 +146,9 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 | Wind-charge launch cooldown 80 -> 160 ticks (reported: charged about 3 times without focus) | WRITTEN, NOT validated |
 | Reported, not yet diagnosed: looks in one direction, moves weirdly. Needs the trace from a real fight | OPEN |
 | Mace attribute swap / breach swap as a mace-cooldown technique: not implemented. It would act on attack cooldown, which RiftFairness currently forbids bypassing; needs a decision before any work | OPEN |
+
+## Pass 23f
+| Feature | State |
+|---|---|
+| Attribute swap, breach swap, stun slam: ALREADY existed (RiftSwapPlanner, shared cooldown ticker, picks the item whose cooldown is ready) | TESTED earlier, not validated in game |
+| NEW: a falling mace smash (fall > 1.5, smash bonus > 0) may swing before the mace cooldown recovers; the base damage is still scaled by cooldown, only the unscaled smash bonus is free. On the ground the cooldown still applies. Revert with -Drift.smashAnyCooldown=false | TESTED (SmashTest), ASSUMES the bonus is unscaled in 26.2 (unmeasured) |

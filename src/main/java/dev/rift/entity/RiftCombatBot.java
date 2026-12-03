@@ -824,7 +824,7 @@ public final class RiftCombatBot extends PathfinderMob {
                 + Math.pow(eye.z - Math.max(box.minZ, Math.min(eye.z, box.maxZ)), 2));
         double strength = dev.rift.ai.RiftFairness.strength(now - lastMeleeTick, dev.rift.ai.RiftFairness.attackSpeedOf(kind));
         // Stun slam: right after an axe hit broke a shield, a real mace smash (falling) may land on the shared recovering cooldown.
-        double minStrength = target instanceof EndCrystal ? 0.0 : "mace".equals(kind) && now <= stunSlamUntil && fallingNow && fallDistance > 1.5 ? 0.0 : 0.9;
+        double minStrength = target instanceof EndCrystal ? 0.0 : "mace".equals(kind) && (now <= stunSlamUntil || dev.rift.ai.RiftSwapPlanner.SMASH_IGNORES_COOLDOWN) && fallingNow && fallDistance > 1.5 ? 0.0 : 0.9;
         if (!dev.rift.ai.RiftFairness.attackAllowed(reach, hasLineOfSight(target), strength, minStrength, true, 3.0))
             return false;
         lastMeleeTick = now;
