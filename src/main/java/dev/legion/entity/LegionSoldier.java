@@ -58,14 +58,26 @@ public final class LegionSoldier extends Monster {
         var dmg = getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) dmg.setBaseValue(1.0);
         setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
-        setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
-        setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
-        setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
-        setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
+        setItemSlot(EquipmentSlot.HEAD, armor(Items.NETHERITE_HELMET, s.commander()));
+        setItemSlot(EquipmentSlot.CHEST, armor(Items.NETHERITE_CHESTPLATE, s.commander()));
+        setItemSlot(EquipmentSlot.LEGS, armor(Items.NETHERITE_LEGGINGS, s.commander()));
+        setItemSlot(EquipmentSlot.FEET, armor(Items.NETHERITE_BOOTS, s.commander()));
         // A big army must not rain netherite: nothing the soldiers wear drops on death (setDropChance signature unverified on 26.2).
         for (EquipmentSlot slot : EquipmentSlot.values()) setDropChance(slot, 0.0F);
         setCustomName(net.minecraft.network.chat.Component.literal((s.commander() ? "Commander " : "Soldier ") + s.id()));
         setPersistenceRequired();
+    }
+
+    /** Commanders wear white (quartz) Flow trim on every piece. Cosmetic only: trims change no stats. */
+    private ItemStack armor(net.minecraft.world.item.Item item, boolean trimmed) {
+        ItemStack st = new ItemStack(item);
+        if (trimmed) {
+            var ra = level().registryAccess();
+            var pattern = ra.lookupOrThrow(net.minecraft.core.registries.Registries.TRIM_PATTERN).getOrThrow(net.minecraft.world.item.equipment.trim.TrimPatterns.FLOW);
+            var material = ra.lookupOrThrow(net.minecraft.core.registries.Registries.TRIM_MATERIAL).getOrThrow(net.minecraft.world.item.equipment.trim.TrimMaterials.QUARTZ);
+            st.set(net.minecraft.core.component.DataComponents.TRIM, new net.minecraft.world.item.equipment.trim.ArmorTrim(material, pattern));
+        }
+        return st;
     }
 
     @Override protected void registerGoals() {
