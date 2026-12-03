@@ -291,7 +291,6 @@ public final class RiftCombatBot extends PathfinderMob {
             shieldTemporarilyEquipped = false;
             totemLockTicks = Math.max(totemLockTicks, 40);
             if (hadTotemBefore) survival.onPop(level().getGameTime(), popT0, replaced, spareBefore);
-            if (hadTotemBefore) say(voice.onLosing(level().getGameTime()));
         }
         return result;
     }
@@ -327,12 +326,6 @@ public final class RiftCombatBot extends PathfinderMob {
     }
 
     /** Diagnostic: log exactly why RIFT died (totem state, last hit) to latest.log. */
-    private final dev.rift.ai.RiftVoice voice = new dev.rift.ai.RiftVoice();
-    private void say(String line) {
-        if (line == null || level().getServer() == null) return;
-        level().getServer().getPlayerList().broadcastSystemMessage(net.minecraft.network.chat.Component.literal("<RIFT> " + line), false);
-    }
-
     @Override public void die(net.minecraft.world.damagesource.DamageSource source) {
         survival.onDeath(getOffhandItem().is(Items.TOTEM_OF_UNDYING), totemReserve > 0);
         org.slf4j.LoggerFactory.getLogger("RIFT").info(

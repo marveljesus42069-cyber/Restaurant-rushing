@@ -117,5 +117,5 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 | LegionTacticsGoal wired into LegionSoldier (positioning only; vanilla MeleeAttackGoal still does all attacking) | WRITTEN, compile via CI pending |
 | Archer / Crystal / Anchor duties only position at range; soldiers still carry swords (no bows, crystals, anchors yet) | NOT DONE |
 | Support duty does not yet walk to injured allies; commander target assignment is tested but the entity side still targets RIFT only | NOT DONE |
-| RiftVoice: "Okay. Warm-up's over." on first totem pop, taunts rate-limited; talk only, no stat change | TESTED (module), pop hook WRITTEN, taunt hook not wired |
+| RiftVoice (chat lines): REMOVED at user request. RIFT no longer talks in chat |
 | Still missing vs prompt: dedicated W-tap/sprint-reset module, jitter fixes, Elytra audit, Thorns check in kit | NOT DONE / not verified |
