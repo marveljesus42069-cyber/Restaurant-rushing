@@ -97,8 +97,7 @@ public final class RiftCommand {
 
     private static int lab(CommandContext<CommandSourceStack> c) {
         if (!(c.getSource().getEntity() instanceof ServerPlayer p)) return 0;
-        for (String line : dev.rift.lab.RiftLabRunner.status().split("\\n"))
-            p.sendSystemMessage(Component.literal(line));
+        ReportUi.send(p::sendSystemMessage, "LAB STATUS", "rift-lab-report.txt", dev.rift.lab.RiftLabRunner.status());
         return 1;
     }
 
@@ -143,20 +142,7 @@ public final class RiftCommand {
                 + "\n" + dev.rift.ai.RiftTrace.dump(40)
                 + "\nDECISION = whole bot tick processing time; CHAIN_DECIDE/QUEUE_DELAY/EXECUTE/CONFIRM = stages of one reaction. Categories with no samples have not happened yet."
                 + "\nTargets (software goals, not promises): decision < 5 ms, threat evaluation < 2 ms, 500-1000 worker evaluations/s. Figures above are measured.";
-        String saved = "";
-        try {
-            java.nio.file.Path file = java.nio.file.Path.of("rift-report.txt").toAbsolutePath();
-            java.nio.file.Files.writeString(file, text);
-            saved = " Also saved to " + file + ".";
-        } catch (java.io.IOException | RuntimeException e) { saved = ""; }
-        // One click copies the whole report to the clipboard, ready to paste into a message.
-        Component button = Component.literal("[ CLICK HERE TO COPY THE WHOLE REPORT ]")
-                .withStyle(net.minecraft.network.chat.Style.EMPTY
-                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.CopyToClipboard(text))
-                        .withColor(net.minecraft.ChatFormatting.GREEN));
-        ctx.getSource().sendSystemMessage(button);
-        if (!saved.isEmpty()) ctx.getSource().sendSystemMessage(Component.literal(saved.trim()));
-        ctx.getSource().sendSystemMessage(Component.literal(text));
+        ReportUi.send(ctx.getSource()::sendSystemMessage, "WHOLE REPORT", "rift-report.txt", text);
         return 1;
     }
 }

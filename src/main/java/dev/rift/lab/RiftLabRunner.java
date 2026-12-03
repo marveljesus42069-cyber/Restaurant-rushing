@@ -85,7 +85,9 @@ public final class RiftLabRunner {
             if (gap-- > 0) return;
             if (!beginNextMatch()) {
                 running = false;
-                broadcast(server, "RIFT lab finished. " + RiftStrategyLab.report());
+                MinecraftServer srv = server != null ? server : arenaLevel.getServer();
+                String report = "RIFT lab finished after " + matchesRun + " matches this session.\n" + RiftStrategyLab.report();
+                dev.rift.command.ReportUi.broadcast(srv, "LAB RESULTS", "rift-lab-report.txt", report);
             }
             return;
         }
