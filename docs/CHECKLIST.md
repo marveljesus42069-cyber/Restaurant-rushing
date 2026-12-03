@@ -138,3 +138,11 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 |---|---|
 | AUTO brain gates now ON by default: AUTO runs one specialist chosen by RiftBrain (situation + counters to observed style + measured results, with hold/hysteresis) instead of every controller at once. Sequences already in progress (quad, cart, crystal, mace/aerial) still finish. Revert with -Drift.brain=false | WRITTEN, brain logic unit-tested, NOT validated in game |
 | Found: RiftSwordPlay (W-tap, S-tap, sprint reset, block-hit) exists and is tested but the bot never calls it. Mobs may not get the player sprint-knockback bonus, so wiring it blind could change nothing or hurt | NOT WIRED, needs in-game check |
+
+## Pass 23e
+| Feature | State |
+|---|---|
+| RiftTrace flight recorder: logs every change of mode / wind-launch phase / aerial / cart / quad / crystal / heal / elytra with distance and HP, and LOOK-AWAY when his head is >60 degrees off the enemy for 20+ ticks. Last 40 lines are printed at the end of /rift latency | TESTED (TraceTest), wiring WRITTEN, compile via CI |
+| Wind-charge launch cooldown 80 -> 160 ticks (reported: charged about 3 times without focus) | WRITTEN, NOT validated |
+| Reported, not yet diagnosed: looks in one direction, moves weirdly. Needs the trace from a real fight | OPEN |
+| Mace attribute swap / breach swap as a mace-cooldown technique: not implemented. It would act on attack cooldown, which RiftFairness currently forbids bypassing; needs a decision before any work | OPEN |

@@ -901,6 +901,7 @@ public final class RiftCombatBot extends PathfinderMob {
         tickPearlCombo();
         // A selected mode is exclusive: only auto enables every advanced combat system.
         tickBrain();
+        traceFlight();
         if (autoAllows("crystal", quad != null)) tickDoubleAnchor();
         if (autoAllows("cart", cartStage != 0)) tickCartCombo();
         if (autoAllows("cart", cobweb.placing())) tickCobweb();
@@ -1163,7 +1164,7 @@ public final class RiftCombatBot extends PathfinderMob {
         if (!level().addFreshEntity(charge)) return false;
         supplies.spend(dev.rift.ai.RiftSupplies.Item.WIND_CHARGE);
         swing(InteractionHand.MAIN_HAND);
-        windChargeCooldown = 80;
+        windChargeCooldown = 160;   // was 80: wind launches were being repeated every few seconds without a follow-up
         return true;
     }
 
@@ -1465,6 +1466,28 @@ public final class RiftCombatBot extends PathfinderMob {
     private ItemStack cobwebStack, kitObsidian, kitCrystal;
 
     // ---- Xbow Cart: real crossbow loading, real Flint and Steel, confirmed from the world ----
+    private String lastTraceState = "";
+    private int lookAwayTicks;
+    /** Flight recorder: logs every change of what he is doing, and any stretch where he is not facing his enemy. */
+    private void traceFlight() {
+        if (level().isClientSide()) return;
+        var enemy = getTarget();
+        String st = "mode=" + autoPick + " wind=" + windLaunch.phase() + " aerial=" + aerial.active() + " cart=" + cartStage
+                + " quad=" + (quad != null) + " crystal=" + crystalCombo.active() + " heal=" + healing + " fly=" + isFallFlying();
+        long now = level().getGameTime();
+        if (!st.equals(lastTraceState)) {
+            lastTraceState = st;
+            dev.rift.ai.RiftTrace.add(now, st + (enemy != null ? String.format(" dist=%.1f hp=%.0f enemyHp=%.0f", Math.sqrt(distanceToSqr(enemy)), getHealth(), enemy.getHealth()) : " (no target)"));
+        }
+        if (enemy != null && enemy.isAlive() && distanceToSqr(enemy) < 400.0 && hasLineOfSight(enemy)) {
+            double want = Math.toDegrees(Math.atan2(-(enemy.getX() - getX()), enemy.getZ() - getZ()));
+            if (dev.rift.ai.RiftTrace.angleOff(getYHeadRot(), want) > 60.0) {
+                if (++lookAwayTicks == 20) dev.rift.ai.RiftTrace.add(now, "LOOK-AWAY 20 ticks, head " + Math.round(getYHeadRot()) + " vs enemy bearing " + Math.round(want) + " in state " + st);
+            } else if (lookAwayTicks >= 20) { dev.rift.ai.RiftTrace.add(now, "LOOK-AWAY ended after " + lookAwayTicks + " ticks"); lookAwayTicks = 0; }
+            else lookAwayTicks = 0;
+        }
+    }
+
     private final dev.rift.ai.RiftMotion motion = new dev.rift.ai.RiftMotion();
     /** Measured velocity of another entity (position change per tick). Real players' getDeltaMovement() is unreliable on the server. */
     Vec3 motionOf(net.minecraft.world.entity.Entity e) {

@@ -140,6 +140,7 @@ public final class RiftCommand {
                 + dev.rift.ai.RiftDiagnostics.LATENCY.report()
                 + "\n" + dev.rift.ai.RiftDiagnostics.switchReport()
                 + dev.rift.entity.RiftSurvival.reportAll()
+                + "\n" + dev.rift.ai.RiftTrace.dump(40)
                 + "\nDECISION = whole bot tick processing time; CHAIN_DECIDE/QUEUE_DELAY/EXECUTE/CONFIRM = stages of one reaction. Categories with no samples have not happened yet."
                 + "\nTargets (software goals, not promises): decision < 5 ms, threat evaluation < 2 ms, 500-1000 worker evaluations/s. Figures above are measured.";
         ctx.getSource().sendSystemMessage(Component.literal(text));
