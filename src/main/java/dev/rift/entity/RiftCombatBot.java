@@ -1497,6 +1497,13 @@ public final class RiftCombatBot extends PathfinderMob {
         }
     }
 
+    /**
+     * Vanilla mobs may only turn the head 75 degrees from the body, and the body turns toward where the mob is walking. While he
+     * strafes or backs off, his head therefore could not face the enemy (the trace showed him 90-110 degrees off in melee range).
+     * A player looks at the enemy whatever direction he moves, so the head limit is widened.
+     */
+    @Override public int getMaxHeadYRot() { return 150; }
+
     private String lastTraceState = "";
     private int lookAwayTicks;
     /** Flight recorder: logs every change of what he is doing, and any stretch where he is not facing his enemy. */
@@ -1508,13 +1515,13 @@ public final class RiftCombatBot extends PathfinderMob {
         long now = level().getGameTime();
         if (!st.equals(lastTraceState)) {
             lastTraceState = st;
-            dev.rift.ai.RiftTrace.add(now, st + (enemy != null ? String.format(" dist=%.1f hp=%.0f enemyHp=%.0f", Math.sqrt(distanceToSqr(enemy)), getHealth(), enemy.getHealth()) : " (no target)"));
+            dev.rift.ai.RiftTrace.add(now, "#" + getId() + " " + st + (enemy != null ? String.format(" dist=%.1f hp=%.0f enemyHp=%.0f", Math.sqrt(distanceToSqr(enemy)), getHealth(), enemy.getHealth()) : " (no target)"));
         }
         if (enemy != null && enemy.isAlive() && distanceToSqr(enemy) < 400.0 && hasLineOfSight(enemy)) {
             double want = Math.toDegrees(Math.atan2(-(enemy.getX() - getX()), enemy.getZ() - getZ()));
             if (dev.rift.ai.RiftTrace.angleOff(getYHeadRot(), want) > 60.0) {
-                if (++lookAwayTicks == 20) dev.rift.ai.RiftTrace.add(now, "LOOK-AWAY 20 ticks, head " + Math.round(getYHeadRot()) + " vs enemy bearing " + Math.round(want) + " in state " + st);
-            } else if (lookAwayTicks >= 20) { dev.rift.ai.RiftTrace.add(now, "LOOK-AWAY ended after " + lookAwayTicks + " ticks"); lookAwayTicks = 0; }
+                if (++lookAwayTicks == 20) dev.rift.ai.RiftTrace.add(now, "#" + getId() + " LOOK-AWAY 20 ticks, head " + Math.round(getYHeadRot()) + " body " + Math.round(yBodyRot) + " vs enemy bearing " + Math.round(want) + " in state " + st);
+            } else if (lookAwayTicks >= 20) { dev.rift.ai.RiftTrace.add(now, "#" + getId() + " LOOK-AWAY ended after " + lookAwayTicks + " ticks"); lookAwayTicks = 0; }
             else lookAwayTicks = 0;
         }
     }
@@ -1650,7 +1657,14 @@ public final class RiftCombatBot extends PathfinderMob {
                 || !getMainHandItem().is(Items.BOW) || !isUsingItem()
                 || enemy.distanceToSqr(Vec3.atCenterOf(instaRail)) > 100.0     // wide while drawing: the rail is re-aimed at release
                 || !level().getBlockState(instaRail).isAir()) {
-            dev.rift.ai.RiftTrace.add(level().getGameTime(), "INSTA CART aborted mid-draw (target lost, bow dropped, or rail blocked)");
+            dev.rift.ai.RiftTrace.add(level().getGameTime(), "#" + getId() + " INSTA CART aborted mid-draw: "
+                    + (!(found instanceof net.minecraft.world.entity.LivingEntity) ? "target gone" : "")
+                    + (instaRail == null ? " no rail" : "")
+                    + (!getMainHandItem().is(Items.BOW) ? " bow no longer in hand (held " + getMainHandItem().getItem() + ")" : "")
+                    + (!isUsingItem() ? " draw interrupted" : "")
+                    + (instaRail != null && !level().getBlockState(instaRail).isAir() ? " rail spot blocked" : "")
+                    + (found instanceof net.minecraft.world.entity.LivingEntity le2 && instaRail != null && le2.distanceToSqr(Vec3.atCenterOf(instaRail)) > 100.0 ? " enemy moved >10 blocks from rail" : "")
+                    + " after " + bowDrawTicks + " ticks");
             abortInsta(60);       // setup became invalid mid-draw: do not release
             return;
         }

@@ -161,3 +161,11 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 | Xbow cart "forgot the flint and steel": cause NOT found from code. The recorder now logs where it aborted (phase, ticks, flint in hand, crossbow charged, fire lit) | OPEN, needs the trace |
 | Crystals: combo only starts at 2-5 blocks and when the real damage/safety check passes. Recorder logs when he is in range but no base qualifies | OPEN, needs the trace |
 | /rift latency: green click-to-copy button for the whole report, also saved to rift-report.txt | WRITTEN, ClickEvent.CopyToClipboard API unverified until CI |
+
+## Pass 23h (from the first real trace, a bot-vs-bot sword lab)
+| Finding | State |
+|---|---|
+| LOOK-AWAY confirmed in sword melee range (head 111 degrees off the enemy at 3 blocks for 28 ticks). Likely cause: vanilla limits the mob head to 75 degrees from the body and the body turns toward its walking direction. getMaxHeadYRot() widened to 150 | WRITTEN, to be confirmed by the next trace (it now logs body yaw too) |
+| Trace lines now carry the bot id (#id) because two lab bots write into one trace | DONE |
+| Insta cart aborted mid-draw at 19.6 blocks: reason unknown; the abort now says which condition fired | DONE (diagnostic) |
+| 13 of 50 weapon switches were back-and-forth; worker missed 2.4 percent of its 2 ms deadlines; both left as-is | NOTED |
