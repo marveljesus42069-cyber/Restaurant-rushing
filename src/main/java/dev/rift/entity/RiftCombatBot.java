@@ -947,7 +947,7 @@ public final class RiftCombatBot extends PathfinderMob {
         if (tickCount % 6 == 0 && quad == null && getTarget() instanceof Monster) {
             var foes = new java.util.ArrayList<dev.rift.ai.RiftCrowd.Foe>();
             java.util.Map<Integer, net.minecraft.world.entity.LivingEntity> byId = new java.util.HashMap<>();
-            for (Monster m : level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(8.0), mob -> mob.isAlive() && mob != this)) {
+            for (Monster m : level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(8.0), mob -> mob.isAlive())) {
                 foes.add(new dev.rift.ai.RiftCrowd.Foe(m.getId(), Math.sqrt(distanceToSqr(m)), m.getHealth() / Math.max(1.0F, m.getMaxHealth()), m.getTarget() == this));
                 byId.put(m.getId(), m);
             }
