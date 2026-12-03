@@ -83,4 +83,11 @@ public final class LegionTactics {
         }
         return out;
     }
+
+    /** Spot 2.5 blocks behind an injured ally, on the side away from the enemy, so the support shields without standing in front. */
+    public static double[] supportSpot(double allyX, double allyZ, double enemyX, double enemyZ) {
+        double dx = allyX - enemyX, dz = allyZ - enemyZ, d = Math.hypot(dx, dz);
+        if (d < 1e-6) return new double[]{allyX + 2.5, allyZ};
+        return new double[]{allyX + dx / d * 2.5, allyZ + dz / d * 2.5};
+    }
 }

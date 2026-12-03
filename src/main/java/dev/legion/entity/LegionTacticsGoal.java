@@ -35,6 +35,14 @@ final class LegionTacticsGoal extends Goal {
                 t.getHealth() / Math.max(1.0F, t.getMaxHealth()), explosive, recoverTicks > 0, true);
         LegionTactics.Duty duty = LegionTactics.duty(me.soldierClass(), me.isCommander(), me.soldierId());
         order = LegionTactics.order(duty, me.soldierId(), me.getX(), me.getZ(), e, hp, retreating, me.getX() - (t.getX() - me.getX()), me.getZ() - (t.getZ() - me.getZ()));
+        if (duty == LegionTactics.Duty.SUPPORT && !retreating) {
+            LegionSoldier ally = null; double best = 1e9;
+            for (LegionSoldier a : me.level().getEntitiesOfClass(LegionSoldier.class, me.getBoundingBox().inflate(16.0),
+                    x -> x != me && x.getHealth() < x.getMaxHealth() * 0.6F)) {
+                double d = me.distanceToSqr(a); if (d < best) { best = d; ally = a; }
+            }
+            if (ally != null) { double[] sp = LegionTactics.supportSpot(ally.getX(), ally.getZ(), t.getX(), t.getZ()); order = new Order(Mode.RING, sp[0], sp[1]); }
+        }
         retreating = order.mode() == Mode.RETREAT || order.mode() == Mode.REGROUP;
     }
 

@@ -47,6 +47,10 @@ public class TacticsTest {
         check(m.size() == 20 && onWeak == 12 && onStrong == 8, "weak enemy focused (12) but not everyone (8 on the other)");
         check(LegionTactics.assignTargets(List.of(weak), ids, 0, 0).values().stream().allMatch(v -> v == 7), "single enemy -> everyone targets it");
         check(LegionTactics.assignTargets(List.of(), ids, 0, 0).isEmpty(), "no enemies -> no orders");
+        double[] sp = LegionTactics.supportSpot(10, 0, 0, 0);
+        check(Math.abs(sp[0] - 12.5) < 1e-9 && Math.abs(sp[1]) < 1e-9, "support stands behind the injured ally, away from the enemy");
+        double[] sp0 = LegionTactics.supportSpot(3, 3, 3, 3);
+        check(!Double.isNaN(sp0[0]) && !Double.isNaN(sp0[1]), "support spot is safe when ally overlaps enemy");
         System.out.println(fails == 0 ? "ALL OK" : fails + " FAILED");
         if (fails > 0) System.exit(1);
     }
