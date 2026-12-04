@@ -57,7 +57,8 @@ public final class LegionSoldier extends Monster {
         entityData.set(COMMANDER, s.commander());
         var dmg = getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) dmg.setBaseValue(1.0);
-        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
+        // Commanders carry a plain, UNENCHANTED mace; everyone else a netherite sword.
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(s.commander() ? Items.MACE : Items.NETHERITE_SWORD));
         setItemSlot(EquipmentSlot.HEAD, armor(Items.NETHERITE_HELMET, s.commander()));
         setItemSlot(EquipmentSlot.CHEST, armor(Items.NETHERITE_CHESTPLATE, s.commander()));
         setItemSlot(EquipmentSlot.LEGS, armor(Items.NETHERITE_LEGGINGS, s.commander()));
@@ -83,7 +84,10 @@ public final class LegionSoldier extends Monster {
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LegionTacticsGoal(this));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true));
+        // A mace has a 1.67 s cooldown for a player (33 ticks), so the commander may not swing it faster than that.
+        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true) {
+            @Override protected int getAttackInterval() { return isCommander() ? 34 : super.getAttackInterval(); }
+        });
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, net.minecraft.world.entity.player.Player.class, 8.0F));
         // RIFT is found by registry id so this mod never imports RIFT classes (predicate constructor signature unverified).
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
@@ -92,6 +96,37 @@ public final class LegionSoldier extends Monster {
 
     public static boolean isRift(LivingEntity e) {
         return "rift:rift".equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString());
+    }
+
+    // ---- Commander mace attack: wind charge at his feet for height, then fall onto the target (logic in LegionMace) ----
+    private final dev.legion.LegionMace mace = new dev.legion.LegionMace(6);
+    public boolean maceActive() { return mace.active(); }
+
+    @Override public void aiStep() {
+        super.aiStep();
+        if (!level().isClientSide() && isCommander()) maceTick();
+    }
+
+    private void maceTick() {
+        LivingEntity t = getTarget();
+        boolean has = t != null && t.isAlive();
+        double flat = has ? Math.hypot(t.getX() - getX(), t.getZ() - getZ()) : 0.0;
+        var in = new dev.legion.LegionMace.In(has, onGround(), flat, getDeltaMovement().y, 0.0, has && hasLineOfSight(t), getHealth() / Math.max(1.0F, getMaxHealth()));
+        switch (mace.step(in)) {
+            case THROW_CHARGE -> throwWindChargeAtFeet();
+            case STEER_TO_TARGET -> { if (has) getMoveControl().setWantedPosition(t.getX(), t.getY(), t.getZ(), 1.0); }
+            default -> {}
+        }
+    }
+
+    private void throwWindChargeAtFeet() {
+        var charge = net.minecraft.world.entity.EntityTypes.WIND_CHARGE.create(level(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        if (charge == null) return;
+        charge.setOwner(this);
+        charge.setPos(getX(), getY() + 0.3, getZ());
+        charge.shoot(0.0, -1.0, 0.0, 1.5F, 0.0F);
+        level().addFreshEntity(charge);
+        swing(net.minecraft.world.InteractionHand.MAIN_HAND);
     }
 
     @Override public boolean removeWhenFarAway(double distance) { return false; }

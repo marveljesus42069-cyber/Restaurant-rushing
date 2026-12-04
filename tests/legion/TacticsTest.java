@@ -51,6 +51,16 @@ public class TacticsTest {
         check(Math.abs(sp[0] - 12.5) < 1e-9 && Math.abs(sp[1]) < 1e-9, "support stands behind the injured ally, away from the enemy");
         double[] sp0 = LegionTactics.supportSpot(3, 3, 3, 3);
         check(!Double.isNaN(sp0[0]) && !Double.isNaN(sp0[1]), "support spot is safe when ally overlaps enemy");
+        // coordination
+        Enemy facingMe = new Enemy(1, 0, 0, 90.0, 1.0, false, false, true);   // yaw 90 faces -x; soldier at -x is in front
+        Order atk = new Order(Mode.ATTACK, 0, 0);
+        check(LegionTactics.coordinate(Duty.ASSASSIN, atk, facingMe, -2, 0, 0).mode() == Mode.FLANK, "assassin alone in front of RIFT waits at a flank point");
+        check(LegionTactics.coordinate(Duty.ASSASSIN, atk, facingMe, 2, 0, 0).mode() == Mode.ATTACK, "assassin behind RIFT strikes");
+        check(LegionTactics.coordinate(Duty.ASSASSIN, atk, facingMe, -2, 0, 2).mode() == Mode.ATTACK, "assassin with two allies already on RIFT strikes");
+        check(LegionTactics.coordinate(Duty.VANGUARD, atk, facingMe, -2, 0, 0).mode() == Mode.ATTACK, "vanguard always starts the fight");
+        check(LegionTactics.coordinate(Duty.ASSASSIN, new Order(Mode.RUSH, 0, 0), facingMe, -2, 0, 0).mode() == Mode.RUSH, "a rush is never held back");
+        Order hold = LegionTactics.coordinate(Duty.ASSASSIN, atk, facingMe, -2, 0, 0);
+        check(Math.hypot(hold.x(), hold.z()) > 4.0 && hold.x() > 0, "hold point is behind RIFT, outside his reach");
         System.out.println(fails == 0 ? "ALL OK" : fails + " FAILED");
         if (fails > 0) System.exit(1);
     }

@@ -37,6 +37,10 @@ public final class RiftSwitchGovernor {
     public Verdict check(Weapon current, Weapon want, int priority, long now) {
         if (want == current) return Verdict.SAME;
         if (isLocked(now) && current == lockedWeapon && priority <= lockPriority) { blockedByLock++; RiftDiagnostics.SWITCHES_BLOCKED_LOCK.incrementAndGet(); return Verdict.LOCKED; }
+        // Do not bounce straight back (A->B->A within a few ticks) unless survival asks: the first switch's purpose has not even happened yet.
+        if (priority < RiftWeaponAuthority.SURVIVAL && want == lastFrom && current == lastTo && now - lastSwitchTick <= THRASH_WINDOW) {
+            blockedByRate++; RiftDiagnostics.SWITCHES_BLOCKED_RATE.incrementAndGet(); return Verdict.RATE_LIMITED;
+        }
         if (priority < RiftWeaponAuthority.SURVIVAL && lastSwitchTick == now) { blockedByRate++; RiftDiagnostics.SWITCHES_BLOCKED_RATE.incrementAndGet(); return Verdict.RATE_LIMITED; }
         return Verdict.ALLOW;
     }

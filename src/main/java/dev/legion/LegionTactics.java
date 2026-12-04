@@ -90,4 +90,24 @@ public final class LegionTactics {
         if (d < 1e-6) return new double[]{allyX + 2.5, allyZ};
         return new double[]{allyX + dx / d * 2.5, allyZ + dz / d * 2.5};
     }
+
+    /** True when the soldier stands behind the enemy (enemy facing away from him). MC yaw 0 faces +z, so facing = (-sin yaw, cos yaw). */
+    public static boolean isBehind(Enemy e, double sx, double sz) {
+        double dx = sx - e.x(), dz = sz - e.z(), d = Math.hypot(dx, dz);
+        if (d < 1e-6) return false;
+        double yaw = Math.toRadians(e.yawDeg()), fx = -Math.sin(yaw), fz = Math.cos(yaw);
+        return (dx / d) * fx + (dz / d) * fz < -0.3;
+    }
+
+    /**
+     * Attacking RIFT one at a time is dangerous. Assassins hold their flank point until two allies are already on him or they are behind him,
+     * so they strike together. Vanguards and tanks start the fight; rushes (explosive in hand, failed dive) are never held back.
+     */
+    public static Order coordinate(Duty d, Order o, Enemy e, double sx, double sz, int alliesOnEnemy) {
+        if (d != Duty.ASSASSIN || o.mode() != Mode.ATTACK) return o;
+        if (alliesOnEnemy >= 2 || isBehind(e, sx, sz)) return o;
+        double yaw = Math.toRadians(e.yawDeg());
+        double r = 4.5;     // wait just outside his reach, behind him
+        return new Order(Mode.FLANK, e.x() + Math.sin(yaw) * r, e.z() - Math.cos(yaw) * r);
+    }
 }

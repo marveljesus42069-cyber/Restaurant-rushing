@@ -43,12 +43,16 @@ final class LegionTacticsGoal extends Goal {
             }
             if (ally != null) { double[] sp = LegionTactics.supportSpot(ally.getX(), ally.getZ(), t.getX(), t.getZ()); order = new Order(Mode.RING, sp[0], sp[1]); }
         }
+        if (duty == LegionTactics.Duty.ASSASSIN) {
+            int allies = me.level().getEntitiesOfClass(LegionSoldier.class, t.getBoundingBox().inflate(5.0), x -> x != me).size();
+            order = LegionTactics.coordinate(duty, order, e, me.getX(), me.getZ(), allies);
+        }
         retreating = order.mode() == Mode.RETREAT || order.mode() == Mode.REGROUP;
     }
 
     @Override public boolean canUse() {
         if (Roster.thinksThisTick(me.soldierId(), me.tickCount, 4)) think();
-        return order != null && me.getTarget() != null && order.mode() != Mode.ATTACK && order.mode() != Mode.RUSH;
+        return order != null && me.getTarget() != null && !me.maceActive() && order.mode() != Mode.ATTACK && order.mode() != Mode.RUSH;
     }
 
     @Override public boolean canContinueToUse() { return canUse(); }
