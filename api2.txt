@@ -1,0 +1,53 @@
+== classes named EntityType*
+./net/minecraft/data/tags/EntityTypeTagsProvider.class
+./net/minecraft/advancements/predicates/entity/EntityTypePredicate.class
+./net/minecraft/tags/EntityTypeTags.class
+./net/minecraft/world/level/entity/EntityTypeTest$1.class
+./net/minecraft/world/level/entity/EntityTypeTest.class
+./net/minecraft/world/level/entity/EntityTypeTest$2.class
+./net/minecraft/world/entity/EntityTypeIds.class
+./net/minecraft/world/entity/EntityType.class
+./net/minecraft/world/entity/EntityTypes.class
+./net/minecraft/world/entity/EntityType$Builder.class
+== files mentioning WIND_CHARGE field
+net/minecraft/world/entity/EntityTypeIds.class
+== EntityType static fields
+  public static final com.mojang.serialization.Codec<net.minecraft.world.entity.EntityType<?>> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.entity.EntityType<?>> STREAM_CODEC;
+== CSS permission-ish
+  public net.minecraft.commands.CommandSourceStack(net.minecraft.commands.CommandSource, net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec2, net.minecraft.server.level.ServerLevel, net.minecraft.server.permissions.PermissionSet, java.lang.String, net.minecraft.network.chat.Component, net.minecraft.server.MinecraftServer, net.minecraft.world.entity.Entity);
+  public net.minecraft.commands.CommandSourceStack withPermission(net.minecraft.server.permissions.PermissionSet);
+  public net.minecraft.commands.CommandSourceStack withMaximumPermission(net.minecraft.server.permissions.PermissionSet);
+  public net.minecraft.commands.CommandSourceStack withLevel(net.minecraft.server.level.ServerLevel);
+  public net.minecraft.server.permissions.PermissionSet permissions();
+  public net.minecraft.server.level.ServerLevel getLevel();
+  public net.minecraft.server.level.ServerPlayer getPlayerOrException() throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public net.minecraft.server.level.ServerPlayer getPlayer();
+  public boolean shouldFilterMessageTo(net.minecraft.server.level.ServerPlayer);
+  public java.util.Set<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> levels();
+== permission classes
+net/minecraft/server/permissions/PermissionLevel.class
+net/minecraft/server/permissions/LevelBasedPermissionSet.class
+net/minecraft/server/permissions/Permissions.class
+net/minecraft/server/permissions/PermissionSetSupplier.class
+net/minecraft/server/permissions/PermissionSetUnion.class
+net/minecraft/server/permissions/PermissionCheckTypes.class
+net/minecraft/server/permissions/PermissionCheck$Require.class
+net/minecraft/server/permissions/PermissionSet.class
+net/minecraft/server/permissions/Permission$HasCommandLevel.class
+net/minecraft/server/permissions/PermissionCheck$AlwaysPass.class
+net/minecraft/server/permissions/PermissionCheck.class
+net/minecraft/server/permissions/Permission$Atom.class
+== PermissionCheck / Permissions members
+Compiled from "Permissions.java"
+public class net.minecraft.server.permissions.Permissions {
+  public static final net.minecraft.server.permissions.Permission COMMANDS_MODERATOR;
+  public static final net.minecraft.server.permissions.Permission COMMANDS_GAMEMASTER;
+  public static final net.minecraft.server.permissions.Permission COMMANDS_ADMIN;
+  public static final net.minecraft.server.permissions.Permission COMMANDS_OWNER;
+  public static final net.minecraft.server.permissions.Permission COMMANDS_ENTITY_SELECTORS;
+  public static final net.minecraft.server.permissions.Permission CHAT_SEND_MESSAGES;
+  public static final net.minecraft.server.permissions.Permission CHAT_SEND_COMMANDS;
+  public static final net.minecraft.server.permissions.Permission CHAT_RECEIVE_PLAYER_MESSAGES;
+  public static final net.minecraft.server.permissions.Permission CHAT_RECEIVE_SYSTEM_MESSAGES;
+  public static final java.util.Set<net.minecraft.server.permissions.Permission> CHAT_PERMISSIONS;
