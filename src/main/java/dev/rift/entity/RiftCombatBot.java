@@ -304,12 +304,14 @@ public final class RiftCombatBot extends PathfinderMob {
         if (level().isClientSide() || !totemLoadoutEnabled()) return;
         if (totemLockTicks > 0) totemLockTicks--;
         boolean threat = false;
+        // Cheap tests first: the line-of-sight raycast used to run for EVERY living entity nearby every tick (a big Legion fight = hundreds of raycasts).
+        // Velocity is observed every tick for each mace holder so the falling check does not lose a tick to a fresh tracker.
         for (var e : level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                getBoundingBox().inflate(9.0, 16.0, 9.0), x -> x != this && x.isAlive() && hasLineOfSight(x))) {
-            if (!e.getMainHandItem().is(Items.MACE)) continue;
+                getBoundingBox().inflate(9.0, 16.0, 9.0), x -> x != this && x.isAlive() && x.getMainHandItem().is(Items.MACE))) {
+            double evy = motionOf(e).y;
             boolean above = e.getY() > getY() + 2.0;
-            boolean falling = !e.onGround() && motionOf(e).y < -0.3;
-            if (above || falling) { threat = true; break; }
+            boolean falling = !e.onGround() && evy < -0.3;
+            if ((above || falling) && hasLineOfSight(e)) { threat = true; break; }
         }
         if (!threat)
             for (EndCrystal c : level().getEntitiesOfClass(EndCrystal.class, getBoundingBox().inflate(10.0)))
@@ -1092,7 +1094,7 @@ public final class RiftCombatBot extends PathfinderMob {
         if (level().isClientSide()) return;
         sinceCancelThrow++;
         if (cancelVictim != null && --cancelVerify <= 0) {
-            Vec3 now = cancelVictim.getDeltaMovement();
+            Vec3 now = motionOf(cancelVictim);   // measured: a real player's getDeltaMovement() is unreliable on the server
             windCancel.judge(new double[]{cancelBefore.x, cancelBefore.y, cancelBefore.z}, new double[]{now.x, now.y, now.z});
             cancelVictim = null;
         }

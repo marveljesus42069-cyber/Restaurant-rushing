@@ -176,3 +176,10 @@ RIFT vs Legion in the world is NOT DONE: the Legion soldier entity, model and AI
 | Commander: plain UNENCHANTED mace; wind charge at his feet for height (6 charges), then dives onto the target (LegionMace). Smash damage comes from the vanilla mace; ASSUMES mobs get the mace fall-distance bonus in Mob.doHurtTarget on 26.2 (unverified). Melee interval 34 ticks so he cannot out-swing a player's mace cooldown | TESTED (MaceTest), entity wiring WRITTEN, NOT confirmed in game |
 | Legion coordination: assassins hold a flank point until two allies are on RIFT or they are behind him; vanguards/tanks open; rushes are never held back | TESTED (TacticsTest), wiring WRITTEN |
 | RIFT: weapon-switch thrash guard (no A->B->A bounce inside 4 ticks unless survival) after 13 of 50 switches were back-and-forth | TESTED (existing governor tests still pass), NOT validated in game |
+
+## Pass 23j (code audit)
+| Finding | Fix |
+|---|---|
+| Threat detector ran a line-of-sight raycast for every nearby living entity every tick (hundreds in a Legion fight) before checking for a mace | Mace test first, raycast only for actual mace holders; velocity of mace holders observed every tick |
+| Wind-cancel verification still read a player's unreliable getDeltaMovement() | Uses measured motionOf() |
+| Audited and found fine: direct getTarget() dereference (guarded), server null handling, RiftSurvival scans (item filter before LOS) | none needed |
